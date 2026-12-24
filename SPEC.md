@@ -100,4 +100,44 @@ Stored in `tests/` as `name.sd` + `name.expected`:
 hello, arithmetic, loops, fib, syntax_error, runtime_error.
 
 ## Grammar
-(see grammar section)
+
+Notation: `→` means "is made of", `"x"` is that exact token, `|` means or,
+`( ... )*` means zero or more, `( ... )?` means optional, `;` ends a rule.
+
+### Program and declarations
+    program     → topLevel* EOF ;
+    topLevel    → fnDecl | declaration ;
+    declaration → letDecl | statement ;
+    letDecl     → "let" IDENTIFIER ( "=" expression )? ";" ;
+    fnDecl      → IDENTIFIER ( "," IDENTIFIER )* ;
+
+### Statements
+    statement   → exprStmt | printStmt | block
+                | ifStmt | whileStmt | forStmt
+                | returnStmt | breakStmt | continueStmt ;
+    exprStmt    → expression ";" ;
+    printStmt   → "print" expression ";" ;
+    block       → "{" declaration* "}" ;
+    ifStmt      → "if" "(" expression ")" statement ( "else" statement )? ;
+    whileStmt   → "while" "(" expression ")" statement ; 
+    forStmt     → "for" "(" ( letDecl | exprStmt | ";" )
+                   expression? ";"
+                   expression? ")" statement ;
+    returnStmt  → "return" expression? ";" ;
+    breakStmt   → "break" ";" ;
+    continueStmt→ "continue" ";" ;
+
+### Expressions
+    expression  → assignment ;
+    assignment  → IDENTIFIER "=" assignment | logic_or ;
+    logic_or    → logic_and ( "or" logic_and )* ;
+    logic_and   → equality ( "and" equality )* ;
+    equality    → comparison ( ( "!=" | "==" ) comparison )* ;
+    comparison  → term ( ( ">" | ">=" | "<" | "<=" ) term )* ;
+    term        → factor ( ( "-" | "+" ) factor )* ;
+    factor      → unary ( ( "/" | "*" | "%" ) unary )* ;
+    unary       → ( "!" | "-" ) unary | call ;
+    call        → primary ( "(" arguments? ")" )* ;
+    arguments   → expression ( "," expression )* ;
+    primary     → NUMBER | STRING | "true" | "false" | "nil"
+                | IDENTIFIER | "(" expression ")" ;
